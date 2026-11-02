@@ -32,6 +32,10 @@ struct GlobalConfig {
     bell: Option<bool>,
     #[serde(default)]
     title: Option<bool>,
+    #[serde(default)]
+    title_glyph: Option<bool>,
+    #[serde(default)]
+    notify_glyph: Option<bool>,
 }
 
 /// Path to the global config. Always uses XDG semantics
@@ -122,6 +126,18 @@ pub fn global_bell_enabled() -> bool {
 /// changes rewrite the outer terminal's title with a status glyph.
 pub fn global_title_enabled() -> bool {
     load_global().title.unwrap_or(true)
+}
+
+/// True unless the global config sets `title_glyph: false`. When off, tab
+/// titles show only `session:window`, without the status glyph.
+pub fn global_title_glyph_enabled() -> bool {
+    load_global().title_glyph.unwrap_or(true)
+}
+
+/// True unless the global config sets `notify_glyph: false`. When off,
+/// notification text omits the status glyph.
+pub fn global_notify_glyph_enabled() -> bool {
+    load_global().notify_glyph.unwrap_or(true)
 }
 
 /// True when `~/.config/sessionx/config.yaml` exists and already has a non-empty `agent:` field.

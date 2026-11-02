@@ -67,9 +67,15 @@ pub fn run_get(key: Option<&str>) -> Result<()> {
         Some("title") => {
             println!("{}", agent::global_title_enabled());
         }
+        Some("title_glyph") => {
+            println!("{}", agent::global_title_glyph_enabled());
+        }
+        Some("notify_glyph") => {
+            println!("{}", agent::global_notify_glyph_enabled());
+        }
         Some(other) => {
             return Err(anyhow!(
-                "unknown key '{other}' (try 'agent', 'notify', 'bell', 'title', or no arg to dump the file)"
+                "unknown key '{other}' (try 'agent', 'notify', 'bell', 'title', 'title_glyph', 'notify_glyph', or no arg to dump the file)"
             ));
         }
     }
@@ -85,7 +91,7 @@ pub fn run_set(key: &str, value: &str) -> Result<()> {
             println!("set agent={value} in {}", path.display());
             Ok(())
         }
-        "notify" | "bell" | "title" => {
+        "notify" | "bell" | "title" | "title_glyph" | "notify_glyph" => {
             let v = match value.trim().to_ascii_lowercase().as_str() {
                 "true" | "on" | "1" | "yes" => "true",
                 "false" | "off" | "0" | "no" => "false",
@@ -97,7 +103,7 @@ pub fn run_set(key: &str, value: &str) -> Result<()> {
             Ok(())
         }
         other => Err(anyhow!(
-            "unknown key '{other}' (try 'agent', 'notify', 'bell', or 'title')"
+            "unknown key '{other}' (try 'agent', 'notify', 'bell', 'title', 'title_glyph', or 'notify_glyph')"
         )),
     }
 }

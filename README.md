@@ -193,6 +193,8 @@ This adds three hooks to `~/.claude/settings.json` (idempotent; your other hooks
 
 Each hook calls `sessionx agent-state <state>`, which stores the state in a pane-scoped tmux option (`@sx-agent-state`) — no daemon, no sockets; the state lives in tmux itself. The same transitions drive the desktop notifications (OSC 9) and tab-title glyphs (OSC 2), so you get pinged when any agent blocks or finishes even with the dashboard closed.
 
+To drop the status glyph while keeping titles and notifications, set `sessionx config set title_glyph false` (tab titles show just `session:window`) and/or `sessionx config set notify_glyph false` (notification text). Both default on.
+
 Agents without hooks (codex, aider, …) are still detected by their foreground process name and tracked heuristically: back-at-shell means done; an approval prompt in the pane tail means blocked.
 
 ## Commands

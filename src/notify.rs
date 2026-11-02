@@ -34,10 +34,20 @@ pub fn agent_event(session: &str, handle: &str, state: AgentState) {
     if !enabled() {
         return;
     }
-    set_title(session, &format!("{} {handle}", state.glyph()));
+    let title = if agent::global_title_glyph_enabled() {
+        format!("{} {handle}", state.glyph())
+    } else {
+        handle.to_string()
+    };
+    set_title(session, &title);
+    let subject = if agent::global_notify_glyph_enabled() {
+        format!("{} {handle}", state.glyph())
+    } else {
+        handle.to_string()
+    };
     let body = match state {
-        AgentState::Blocked => format!("sessionx: {} {handle} needs your input", state.glyph()),
-        AgentState::Done => format!("sessionx: {} {handle} finished", state.glyph()),
+        AgentState::Blocked => format!("sessionx: {subject} needs your input"),
+        AgentState::Done => format!("sessionx: {subject} finished"),
         _ => return,
     };
     send(session, &body);
