@@ -137,6 +137,16 @@ Style keys map 1:1 to tmux options — `status_style` becomes `status-style`, et
 
 Custom `segments` are materialized into `~/.sessionx/segments/<name>.sh` and refreshed by tmux's built-in `#(...)` polling every `status_interval` seconds. No daemon.
 
+### `<'...sh' didn't start>` in the status bar
+
+tmux shows this when it can't run a segment because the tmux server has hit its open-file limit. A server keeps the limit of whatever started it, and macOS gives apps opened from the Dock or Finder only 256, which a server with many panes and attached terminals runs out of. Check with:
+
+```sh
+tmux run-shell 'ulimit -n'
+```
+
+sessionx raises the limit to 65536 before running tmux, so a server it starts is not affected. A server started by another app or a shell with a 256 limit keeps that limit until it is restarted (`tmux kill-server` closes every session).
+
 ## Hooks
 
 `post_create` runs after the worktree (or in the project root, plain mode) and **before** tmux launches. `pre_remove` runs before teardown. Both receive these env vars:

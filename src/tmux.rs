@@ -2,6 +2,36 @@ use anyhow::{anyhow, Result};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
+/// Soft open-file limit sessionx asks for before running tmux.
+#[cfg(unix)]
+const OPEN_FILE_LIMIT: libc::rlim_t = 65536;
+
+/// Raises this process's soft open-file limit so a tmux server sessionx
+/// starts inherits it. tmux keeps its starting limit for life, and the macOS
+/// default of 256 runs out on busy servers: status-bar `#(...)` jobs then
+/// fail with "didn't start". Best effort; failures are ignored.
+#[cfg(unix)]
+pub fn raise_open_file_limit() {
+    let mut lim = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+    // SAFETY: `lim` is a valid, writable rlimit for the duration of the call.
+    if unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut lim) } != 0 {
+        return;
+    }
+    let want = OPEN_FILE_LIMIT.min(lim.rlim_max);
+    if lim.rlim_cur >= want {
+        return;
+    }
+    lim.rlim_cur = want;
+    // SAFETY: `lim` is a valid rlimit; the soft limit never exceeds the hard one.
+    let _ = unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &lim) };
+}
+
+#[cfg(not(unix))]
+pub fn raise_open_file_limit() {}
+
 fn verbose() -> bool {
     std::env::var("SX_VERBOSE").ok().as_deref() == Some("1")
 }
@@ -476,4 +506,25 @@ pub fn attach_or_switch(name: &str) -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn raise_open_file_limit_lifts_soft_limit() {
+        let mut lim = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
+        unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut lim) };
+        lim.rlim_cur = 256.min(lim.rlim_max);
+        unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &lim) };
+
+        raise_open_file_limit();
+
+        unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut lim) };
+        assert_eq!(lim.rlim_cur, OPEN_FILE_LIMIT.min(lim.rlim_max));
+    }
 }

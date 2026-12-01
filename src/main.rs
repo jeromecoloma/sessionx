@@ -179,6 +179,7 @@ enum Cmd {
 }
 
 fn main() -> Result<()> {
+    tmux::raise_open_file_limit();
     let cli = Cli::parse();
     if cli.verbose {
         std::env::set_var("SX_VERBOSE", "1");
