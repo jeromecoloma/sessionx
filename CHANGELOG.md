@@ -10,6 +10,8 @@ will be called out under a **Breaking** subheading.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-01
+
 ### Added
 - `title_glyph` and `notify_glyph` config toggles drop the agent status glyph
   from tab titles and notification text independently. Both default on.
@@ -280,7 +282,8 @@ Initial release.
 - `post_create` and `pre_remove` hooks with `SX_*` env vars.
 - Shell completions for `bash`, `zsh`, `fish`.
 
-[Unreleased]: https://github.com/jeromecoloma/sessionx/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/jeromecoloma/sessionx/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/jeromecoloma/sessionx/releases/tag/v0.2.4
 [0.2.3]: https://github.com/jeromecoloma/sessionx/releases/tag/v0.2.3
 [0.2.2]: https://github.com/jeromecoloma/sessionx/releases/tag/v0.2.2
 [0.2.1]: https://github.com/jeromecoloma/sessionx/releases/tag/v0.2.1
