@@ -10,6 +10,16 @@ will be called out under a **Breaking** subheading.
 
 ## [Unreleased]
 
+### Added
+- `title_glyph` and `notify_glyph` config toggles drop the agent status glyph
+  from tab titles and notification text independently. Both default on.
+
+### Fixed
+- A tmux server started by sessionx no longer inherits macOS's 256 open-file
+  limit. sessionx raises its own soft limit to 65536 (capped at the hard limit)
+  before running tmux. With the old limit, busy servers ran out of file handles
+  and status-bar segments showed `<'...sh' didn't start>`.
+
 ## [0.2.3] - 2026-10-08
 
 ### Fixed
